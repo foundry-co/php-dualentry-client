@@ -60,6 +60,8 @@ final class Bill
     use HasDisplayId;
     use ImmutableAttributes;
 
+    public const ID_PREFIX = 'BI';
+
     private function __construct(
         public readonly string $date,
         public readonly ?array $customFields = null,

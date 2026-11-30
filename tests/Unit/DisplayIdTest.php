@@ -1,5 +1,6 @@
 <?php
 
+use FoundryCo\DualEntry\Resources\Data\Bill;
 use FoundryCo\DualEntry\Resources\Data\Customer;
 use FoundryCo\DualEntry\Resources\Data\Vendor;
 
@@ -27,4 +28,11 @@ test('a missing identifier returns null', function () {
 test('a class without a prefix defaults to XX', function () {
     expect(Customer::idPrefix())->toBe('XX')
         ->and(Vendor::idPrefix())->toBe('VN');
+});
+
+test('bill uses the BI prefix', function () {
+    $bill = Bill::fromWire(['date' => '2026-01-15', 'number' => 7]);
+
+    expect(Bill::idPrefix())->toBe('BI')
+        ->and($bill->displayId())->toBe('BI-7');
 });
