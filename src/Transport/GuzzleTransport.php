@@ -28,8 +28,6 @@ final class GuzzleTransport implements Transport
 {
     public const PRODUCTION_BASE_URI = 'https://api.dualentry.com';
 
-    public const DEVELOPMENT_BASE_URI = 'https://api-dev.dualentry.com';
-
     private const WRITE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
     private ?RateLimitInfo $lastRateLimit = null;
@@ -42,14 +40,13 @@ final class GuzzleTransport implements Transport
 
     public static function make(
         string $apiKey,
-        string $baseUri = self::PRODUCTION_BASE_URI,
         float $timeout = 30.0,
         int $maxRetries = 2,
         bool $autoIdempotencyKeys = true,
         array $guzzleOptions = [],
     ): self {
         $client = new Client(array_merge([
-            'base_uri' => rtrim($baseUri, '/'),
+            'base_uri' => self::PRODUCTION_BASE_URI,
             'timeout' => $timeout,
             'headers' => [
                 'X-API-KEY' => $apiKey,

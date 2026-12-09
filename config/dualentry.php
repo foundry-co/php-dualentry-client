@@ -1,7 +1,5 @@
 <?php
 
-use FoundryCo\DualEntry\Transport\GuzzleTransport;
-
 return [
     /*
     |--------------------------------------------------------------------------
@@ -9,17 +7,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | Issued from DualEntry's API Keys settings page. Looks like
-    | org_production_********XXXX, even for sandbox organizations.
+    | org_production_********XXXX, even for sandbox organizations. Production
+    | and sandbox share one host, so the key alone selects the organization.
     |
     */
     'api_key' => env('DUALENTRY_API_KEY'),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Base URI
-    |--------------------------------------------------------------------------
-    */
-    'base_uri' => env('DUALENTRY_BASE_URI', GuzzleTransport::PRODUCTION_BASE_URI),
 
     /*
     |--------------------------------------------------------------------------

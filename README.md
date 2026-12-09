@@ -89,11 +89,11 @@ objects/enums off `FoundryCo\DualEntry\ValueObjects\*`. See
 
 ## Configuration
 
+Every request goes to `https://api.dualentry.com` — production and sandbox
+organizations share that host, and the API key alone selects the organization.
+
 ```php
 $dualEntry = DualEntryClient::make($apiKey, [
-    // Switch to the development environment, or point at a custom base URL.
-    'base_uri' => 'https://api-dev.dualentry.com',
-
     'timeout' => 30.0,
 
     // Automatic retries (honoring any Retry-After header) for 429s and 5xxs.
