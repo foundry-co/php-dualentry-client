@@ -19,7 +19,6 @@ final class DualEntryServiceProvider extends ServiceProvider
             $config = $app['config']->get('dualentry', []);
 
             return DualEntryClient::make($config['api_key'] ?? '', [
-                'base_uri' => $config['base_uri'] ?? null,
                 'timeout' => $config['timeout'] ?? 30.0,
                 'max_retries' => $config['max_retries'] ?? 2,
                 'auto_idempotency_keys' => $config['auto_idempotency_keys'] ?? true,

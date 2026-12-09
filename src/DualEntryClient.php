@@ -72,7 +72,6 @@ final class DualEntryClient
     public function __construct(private readonly Transport $transport) {}
 
     /**
-     *     base_uri?: string,
      *     timeout?: float,
      *     max_retries?: int,
      *     auto_idempotency_keys?: bool,
@@ -83,7 +82,6 @@ final class DualEntryClient
     {
         return new self(GuzzleTransport::make(
             apiKey: $apiKey,
-            baseUri: $options['base_uri'] ?? GuzzleTransport::PRODUCTION_BASE_URI,
             timeout: $options['timeout'] ?? 30.0,
             maxRetries: $options['max_retries'] ?? 2,
             autoIdempotencyKeys: $options['auto_idempotency_keys'] ?? true,

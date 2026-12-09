@@ -10,7 +10,7 @@ use FoundryCo\DualEntry\ValueObjects\Enums\SystemCurrencies;
 /**
  * @method $this withName(string $name)
  * @method $this withEmail(string $email)
- * @method $this withAddress(string $address)
+ * @method $this withAddress(?string $address)
  * @method $this withCountry(string $country)
  * @method $this withPhone(string $phone)
  * @method $this withWebsite(string $website)
@@ -44,10 +44,10 @@ final class Customer
     private function __construct(
         public readonly string $name,
         public readonly string $email,
-        public readonly string $address,
         public readonly string $country,
         public readonly string $phone,
         public readonly string $website,
+        public readonly ?string $address = null,
         public readonly ?string $createdAt = null,
         public readonly ?string $updatedAt = null,
         public readonly ?array $customFields = null,
@@ -79,10 +79,10 @@ final class Customer
     public static function make(
         string $name,
         string $email,
-        string $address,
         string $country,
         string $phone,
         string $website,
+        ?string $address = null,
         ?array $customFields = null,
         ?string $uniqueId = null,
         ?bool $isActive = null,
@@ -91,6 +91,7 @@ final class Customer
         ?Address $shippingAddress = null,
         ?array $allowedCompanyIds = null,
         ?Address $fullAddress = null,
+        ?SystemCurrencies $defaultCurrency = null,
     ): self {
         return new self(
             name: $name,
@@ -116,7 +117,7 @@ final class Customer
             isTaxable: $isTaxable,
             defaultTaxCode: null,
             taxRegistrationNumber: null,
-            defaultCurrency: null,
+            defaultCurrency: $defaultCurrency,
             shippingAddress: $shippingAddress,
             allowedCompanyIds: $allowedCompanyIds,
             fullAddress: $fullAddress,
@@ -129,7 +130,7 @@ final class Customer
         return new self(
             name: $data['name'],
             email: $data['email'],
-            address: $data['address'],
+            address: $data['address'] ?? null,
             country: $data['country'],
             phone: $data['phone'],
             website: $data['website'],
@@ -172,6 +173,7 @@ final class Customer
             'is_active' => $this->isActive,
             'record_status' => $this->recordStatus,
             'is_taxable' => $this->isTaxable,
+            'default_currency' => $this->defaultCurrency?->toWire(),
             'shipping_address' => $this->shippingAddress?->toWire(),
             'allowed_company_ids' => $this->allowedCompanyIds,
             'full_address' => $this->fullAddress?->toWire(),
