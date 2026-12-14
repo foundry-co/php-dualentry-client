@@ -2,6 +2,7 @@
 
 use FoundryCo\DualEntry\Resources\Data\Bill;
 use FoundryCo\DualEntry\Resources\Data\Customer;
+use FoundryCo\DualEntry\Resources\Data\PurchaseOrder;
 use FoundryCo\DualEntry\Resources\Data\Vendor;
 
 function vendorWithId(?int $id): Vendor
@@ -35,4 +36,19 @@ test('bill uses the BI prefix', function () {
 
     expect(Bill::idPrefix())->toBe('BI')
         ->and($bill->displayId())->toBe('BI-7');
+});
+
+test('purchase order uses the PO prefix', function () {
+    $order = PurchaseOrder::fromWire([
+        'date' => '2026-01-15',
+        'company_id' => 1,
+        'vendor_id' => 2,
+        'currency_iso_4217_code' => 'USD',
+        'exchange_rate' => '1',
+        'memo' => 'm',
+        'number' => 12,
+    ]);
+
+    expect($order::idPrefix())->toBe('PO')
+        ->and($order->displayId())->toBe('PO-12');
 });

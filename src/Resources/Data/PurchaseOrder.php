@@ -20,6 +20,7 @@ use FoundryCo\DualEntry\ValueObjects\TaxRegistrationNumbers;
  * @method $this withExchangeRate(string $exchangeRate)
  * @method $this withMemo(string $memo)
  * @method $this withItems(array $items)
+ * @method $this withExpenses(array $expenses)
  * @method $this withShipFromAddress(?Address $shipFromAddress)
  * @method $this withShipToAddress(?Address $shipToAddress)
  * @method $this withTermId(?int $termId)
@@ -53,6 +54,8 @@ use FoundryCo\DualEntry\ValueObjects\TaxRegistrationNumbers;
  */
 final class PurchaseOrder
 {
+    public const ID_PREFIX = 'PO';
+
     use HasDisplayId;
     use ImmutableAttributes;
 
@@ -65,6 +68,8 @@ final class PurchaseOrder
         public readonly string $memo,
         /** @var array<int, PurchaseOrderLineItem> */
         public readonly array $items,
+        /** @var array<int, PurchaseOrderExpenseLineItem> */
+        public readonly array $expenses = [],
         public readonly ?Address $shipFromAddress = null,
         public readonly ?Address $shipToAddress = null,
         public readonly ?int $termId = null,
@@ -121,6 +126,8 @@ final class PurchaseOrder
         ?string $placeOfSupply = null,
         ?TaxRegistrationNumbers $taxRegistrationNumbers = null,
         ?TaxMetadata $taxMetadata = null,
+        /** @var array<int, PurchaseOrderExpenseLineItem> */
+        array $expenses = [],
     ): self {
         return new self(
             date: $date,
@@ -130,6 +137,7 @@ final class PurchaseOrder
             exchangeRate: $exchangeRate,
             memo: $memo,
             items: $items,
+            expenses: $expenses,
             shipFromAddress: $shipFromAddress,
             shipToAddress: $shipToAddress,
             termId: $termId,
@@ -174,6 +182,7 @@ final class PurchaseOrder
             exchangeRate: $data['exchange_rate'],
             memo: $data['memo'],
             items: array_map(static fn (array $row): PurchaseOrderLineItem => PurchaseOrderLineItem::fromWire($row), $data['items'] ?? []),
+            expenses: array_map(static fn (array $row): PurchaseOrderExpenseLineItem => PurchaseOrderExpenseLineItem::fromWire($row), $data['expenses'] ?? []),
             shipFromAddress: isset($data['ship_from_address']) ? Address::fromWire($data['ship_from_address']) : null,
             shipToAddress: isset($data['ship_to_address']) ? Address::fromWire($data['ship_to_address']) : null,
             termId: $data['term_id'] ?? null,
@@ -218,6 +227,7 @@ final class PurchaseOrder
             'exchange_rate' => $this->exchangeRate,
             'memo' => $this->memo,
             'items' => array_map(static fn (PurchaseOrderLineItem $row): array => $row->toWire(), $this->items),
+            'expenses' => $this->expenses === [] ? null : array_map(static fn (PurchaseOrderExpenseLineItem $row): array => $row->toWire(), $this->expenses),
             'ship_from_address' => $this->shipFromAddress?->toWire(),
             'ship_to_address' => $this->shipToAddress?->toWire(),
             'term_id' => $this->termId,
