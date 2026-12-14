@@ -2,6 +2,7 @@
 
 use FoundryCo\DualEntry\DualEntryClient;
 use FoundryCo\DualEntry\Resources\Data\PurchaseOrder;
+use FoundryCo\DualEntry\Resources\Data\PurchaseOrderExpenseLineItem;
 use FoundryCo\DualEntry\Resources\Data\PurchaseOrderLineItem;
 use FoundryCo\DualEntry\Resources\InvoiceResource;
 use FoundryCo\DualEntry\Transport\Transport;
@@ -243,4 +244,53 @@ test('invoice send posts to the send endpoint', function () {
     $result = (new DualEntryClient($transport))->invoices()->send(42, ['to' => 'customer@example.com']);
 
     expect($result)->toBe(['status' => 'sent']);
+});
+
+test('purchase order expense lines serialise to the wire format', function () {
+    $purchaseOrder = PurchaseOrder::make(
+        date: '2026-01-15',
+        companyId: 1,
+        vendorId: 55,
+        currencyIso4217Code: SystemCurrencies::Usd,
+        exchangeRate: '1',
+        memo: 'Software',
+        items: [],
+        recordStatus: RecordStatus::Draft,
+        expenses: [
+            new PurchaseOrderExpenseLineItem(
+                position: 1,
+                accountId: 77,
+                expenseDescription: 'Licences',
+                quantity: '1',
+                rate: '250.00',
+            ),
+        ],
+    );
+
+    $wire = $purchaseOrder->toWire();
+
+    expect($wire['expenses'])->toBe([[
+        'position' => 1,
+        'account_id' => 77,
+        'expense_description' => 'Licences',
+        'quantity' => '1',
+        'rate' => '250.00',
+        'classifications' => [],
+    ]]);
+});
+
+test('purchase order expense lines are read from the wire', function () {
+    $purchaseOrder = PurchaseOrder::fromWire(purchaseOrderResponseBody() + ['expenses' => [[
+        'id' => 9,
+        'position' => 1,
+        'account_id' => 77,
+        'expense_description' => 'Licences',
+        'quantity' => '1',
+        'rate' => '250.00',
+        'amount' => '250.00',
+    ]]]);
+
+    expect($purchaseOrder->expenses)->toHaveCount(1)
+        ->and($purchaseOrder->expenses[0]->accountId)->toBe(77)
+        ->and($purchaseOrder->expenses[0]->amount)->toBe('250.00');
 });
