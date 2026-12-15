@@ -294,3 +294,24 @@ test('purchase order expense lines are read from the wire', function () {
         ->and($purchaseOrder->expenses[0]->accountId)->toBe(77)
         ->and($purchaseOrder->expenses[0]->amount)->toBe('250.00');
 });
+
+test('attachment uploads are not sent with an idempotency key', function () {
+    $path = tempnam(sys_get_temp_dir(), 'att');
+    file_put_contents($path, 'x');
+
+    $captured = [];
+    $transport = $this->createMock(Transport::class);
+    $transport->expects($this->once())
+        ->method('request')
+        ->willReturnCallback(function (string $method, string $uri, array $query = [], ?array $json = null, ?array $multipart = null, array $headers = [], bool $idempotent = false) use (&$captured): array {
+            $captured = [$method, $uri, $multipart !== null, $idempotent];
+
+            return ['date' => '2026-01-15'];
+        });
+
+    (new DualEntryClient($transport))->bills()->uploadAttachments(12, [$path]);
+
+    unlink($path);
+
+    expect($captured)->toBe(['POST', 'bills/12/attachments/', true, false]);
+});
