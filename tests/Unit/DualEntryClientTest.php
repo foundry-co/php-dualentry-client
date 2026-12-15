@@ -299,13 +299,19 @@ test('attachment uploads are not sent with an idempotency key', function () {
     $path = tempnam(sys_get_temp_dir(), 'att');
     file_put_contents($path, 'x');
 
+    $captured = [];
     $transport = $this->createMock(Transport::class);
     $transport->expects($this->once())
         ->method('request')
-        ->with('POST', 'bills/12/attachments/', [], null, $this->isType('array'), [], false)
-        ->willReturn(['date' => '2026-01-15']);
+        ->willReturnCallback(function (string $method, string $uri, array $query = [], ?array $json = null, ?array $multipart = null, array $headers = [], bool $idempotent = false) use (&$captured): array {
+            $captured = [$method, $uri, $multipart !== null, $idempotent];
+
+            return ['date' => '2026-01-15'];
+        });
 
     (new DualEntryClient($transport))->bills()->uploadAttachments(12, [$path]);
 
     unlink($path);
+
+    expect($captured)->toBe(['POST', 'bills/12/attachments/', true, false]);
 });
