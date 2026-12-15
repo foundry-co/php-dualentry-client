@@ -4,6 +4,7 @@ use FoundryCo\DualEntry\Resources\Data\Bill;
 use FoundryCo\DualEntry\Resources\Data\Customer;
 use FoundryCo\DualEntry\Resources\Data\PurchaseOrder;
 use FoundryCo\DualEntry\Resources\Data\Vendor;
+use FoundryCo\DualEntry\ValueObjects\RecordClassification;
 
 function vendorWithId(?int $id): Vendor
 {
@@ -51,4 +52,10 @@ test('purchase order uses the PO prefix', function () {
 
     expect($order::idPrefix())->toBe('PO')
         ->and($order->displayId())->toBe('PO-12');
+});
+
+test('record classification sends names on the wire', function () {
+    $classification = new RecordClassification(id: 1, name: 'Business Unit', lineId: 2, lineName: 'Media');
+
+    expect($classification->toWire())->toBe(['id' => 1, 'name' => 'Business Unit', 'line_id' => 2, 'line_name' => 'Media']);
 });

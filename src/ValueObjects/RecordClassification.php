@@ -33,7 +33,9 @@ final class RecordClassification
     {
         return [
             'id' => $this->id,
+            'name' => $this->name,
             'line_id' => $this->lineId,
+            'line_name' => $this->lineName,
         ];
     }
 }
