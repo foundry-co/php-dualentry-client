@@ -79,7 +79,7 @@ abstract class AbstractResource
             'POST',
             $this->itemPath($id).'attachments/',
             multipart: $this->filesToMultipart($filePaths),
-            idempotent: true,
+            idempotent: false,
         );
     }
 
